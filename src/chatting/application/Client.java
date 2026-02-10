@@ -19,13 +19,17 @@ public class Client implements ActionListener {
     PrintWriter out;
     String username;
 
+    // ===== Railway TCP Proxy =====
+    private static final String SERVER_HOST = "switchback.proxy.rlwy.net";
+    private static final int SERVER_PORT = 40941;
+
     Client() {
 
         // ===== ASK USERNAME =====
         username = JOptionPane.showInputDialog(
                 null,
                 "Enter your name:",
-                "Login",
+                "Chat Login",
                 JOptionPane.PLAIN_MESSAGE);
 
         if (username == null || username.trim().isEmpty()) {
@@ -70,17 +74,19 @@ public class Client implements ActionListener {
         f.getContentPane().setBackground(Color.WHITE);
         f.setVisible(true);
 
-        // ===== SOCKET =====
+        // ===== SOCKET CONNECT =====
 
         try {
 
-            Socket socket = new Socket("localhost", 6001);
+            Socket socket = new Socket("switchback.proxy.rlwy.net", 40941);
 
-            out = new PrintWriter(socket.getOutputStream(), true);
+            out = new PrintWriter(
+                    socket.getOutputStream(), true);
 
             BufferedReader in =
                     new BufferedReader(
-                            new InputStreamReader(socket.getInputStream()));
+                            new InputStreamReader(
+                                    socket.getInputStream()));
 
             new Thread(() -> {
                 try {
@@ -89,13 +95,15 @@ public class Client implements ActionListener {
                     while ((msg = in.readLine()) != null) {
 
                         // ignore own echoed msg
-                        if (msg.startsWith(username + ":")) continue;
+                        if (msg.startsWith(username + ":"))
+                            continue;
 
                         JPanel panel =
                                 formatLabel(msg, false);
 
                         JPanel left =
-                                new JPanel(new BorderLayout());
+                                new JPanel(
+                                        new BorderLayout());
 
                         left.add(panel,
                                 BorderLayout.LINE_START);
@@ -111,23 +119,33 @@ public class Client implements ActionListener {
                     }
 
                 } catch (Exception e) {
-                    e.printStackTrace();
+                    JOptionPane.showMessageDialog(
+                            f,
+                            "Disconnected from server",
+                            "Error",
+                            JOptionPane.ERROR_MESSAGE);
                 }
             }).start();
 
         } catch (Exception e) {
-            e.printStackTrace();
+            JOptionPane.showMessageDialog(
+                    f,
+                    "Cannot connect to server!\n" + e.getMessage(),
+                    "Connection Error",
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
-    // ===== SEND =====
+    // ===== SEND MESSAGE =====
 
     public void actionPerformed(ActionEvent ae) {
 
         String msg = text.getText().trim();
-        if (msg.isEmpty()) return;
+        if (msg.isEmpty())
+            return;
 
-        String finalMsg = username + ": " + msg;
+        String finalMsg =
+                username + ": " + msg;
 
         out.println(finalMsg);
 
